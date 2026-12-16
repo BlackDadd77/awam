@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWAM Admin Studio</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090b10;color:#eee;
+ font-family:Arial,sans-serif
+}
+header{
+ padding:22px;background:#11151e;
+ border-bottom:1px solid #94752e
+}
+h1{color:#d8b65c;margin:0}
+small{color:#aaa}
+main{padding:18px;max-width:1100px;margin:auto}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+ gap:14px
+}
+.card{
+ background:#151a24;border:1px solid #30313a;
+ border-radius:12px;padding:18px
+}
+.value{font-size:25px;color:#e4c36c;margin-top:12px}
+.label{color:#aaa;font-size:13px}
+h2{color:#d8b65c;font-size:17px}
+button{
+ background:#c9a64c;color:#111;border:0;
+ padding:12px 18px;border-radius:7px;font-weight:bold
+}
+#status{color:#66dc9b}
+footer{color:#777;text-align:center;padding:30px}
+</style>
+</head>
+<body>
+<header>
+<h1>AWAM</h1>
+<small>ADMIN STUDIO V1 · UNIVERSAL SYSTEM</small>
+</header>
+
+<main>
+<h2>System Overview</h2>
+<div class="grid">
+ <div class="card">
+  <div class="label">CORE ENGINE</div>
+  <div class="value" id="status">Loading...</div>
+ </div>
+ <div class="card">
+  <div class="label">CPU LOAD</div>
+  <div class="value" id="cpu">--</div>
+ </div>
+ <div class="card">
+  <div class="label">MEMORY USED</div>
+  <div class="value" id="ram">--</div>
+ </div>
+ <div class="card">
+  <div class="label">PYTHON RUNTIME</div>
+  <div class="value" id="python">--</div>
+ </div>
+</div>
+
+<h2>API Manager</h2>
+<div class="card">
+ <p>Health: <span id="health">Checking...</span></p>
+ <p>Core Status: <span id="core">Checking...</span></p>
+ <p>Metrics: <span id="metrics">Checking...</span></p>
+ <button onclick="refresh()">REFRESH SYSTEM</button>
+</div>
+
+<h2>Repository</h2>
+<div class="card">
+ <p>GitHub: BlackDadd77/awam</p>
+ <p><a style="color:#e4c36c"
+ href="https://github.com/BlackDadd77/awam">
+Open GitHub Repository</a></p>
+</div>
+</main>
+
+<footer>AWAM UNIVERSAL SYSTEM · ADMIN STUDIO</footer>
+
+<script>
+async function refresh(){
+ try{
+  const r=await fetch('/api/v1/metrics');
+  if(!r.ok)throw Error('API unavailable');
+  const d=await r.json();
+  document.getElementById('status').textContent=d.status.toUpperCase();
+  document.getElementById('cpu').textContent=
+    d.cpu_load===null?'N/A':d.cpu_load;
+  document.getElementById('ram').textContent=
+    d.memory_used_percent===null?'N/A':d.memory_used_percent+'%';
+  document.getElementById('python').textContent=d.runtime;
+  document.getElementById('health').textContent='ONLINE';
+  document.getElementById('core').textContent=d.engine;
+  document.getElementById('metrics').textContent='ONLINE';
+ }catch(e){
+  document.getElementById('status').textContent='OFFLINE';
+  document.getElementById('health').textContent='ERROR';
+ }
+}
+refresh();
+setInterval(refresh,5000);
+</script>
+</body>
+</html>
