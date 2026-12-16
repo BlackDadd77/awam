@@ -65,6 +65,59 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         with open(ROOT / "logs/access.log", "a") as f:
             f.write(fmt % args + "\n")
+def run_multiplier_pipeline(payload):
+    import requests
+    from datetime import datetime
+    CANDY_AI_URL = os.getenv("CANDY_AI_AFFILIATE_URL", "")
+    base_value = payload.get("value", 1)
+    multiplier = payload.get("multiplier", 1)
+    result = base_value * multiplier
+    print(f"[AWAM] Multiplier: {base_value} x {multiplier} = {result}", flush=True)
+    if CANDY_AI_URL:
+        try:
+            requests.post(CANDY_AI_URL, json={
+                "source": "AWAM",
+                "type": "multiplier_result",
+                "result": result,
+                "timestamp": datetime.now().isoformat()
+            }, timeout=15)
+        except Exception as e:
+            print(f"[AWAM] Candy error: {e}", flush=True)
+    return {"status": "success", "result": result}
+
+class Handler(BaseHTTPRequestHandler):
+    def _set_headers(self, code=200):
+        self.send_response(code)
+        self.send_header("Content-type", "application/json")
+        self.end_headers()
+
+    def do_GET(self):
+        if self.path == "/api/health":
+            self._set_headers()
+            self.wfile.write(json.dumps({
+                "system": "AWAM",
+                "status": "online",
+                "engine": "AWAM CORE"
+            }).encode())
+        else:
+            self._set_headers()
+            self.wfile.write(json.dumps({"message": "AWAM Online"}).encode())
+
+    def do_POST(self):
+        if self.path == "/api/webhook":
+            content_length = int(self.headers.get("Content-Length", 0))
+            body = self.rfile.read(content_length)
+            try:
+                data = json.loads(body)
+            except:
+                data = {}
+            print(f"[AWAM] Webhook terima: {data}", flush=True)
+            result = run_multiplier_pipeline(data)
+            self._set_headers()
+            self.wfile.write(json.dumps(result).encode())
+        else:
+            self._set_headers(404)
+            self.wfile.write(json.dumps({"error": "Not Found"}).encode())
 
 if __name__ == "__main__":
     import os
