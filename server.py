@@ -4,10 +4,9 @@ import json
 from core.engine import status, metrics
 
 class Handler(BaseHTTPRequestHandler):
-
-    def respond(self, data, code=200):
+    def respond(self, data):
         body = json.dumps(data, indent=2).encode()
-        self.send_response(code)
+        self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -23,7 +22,7 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.respond({
                 "system": "AWAM",
-                "message": "Universal System",
+                "version": "1.0.0",
                 "endpoints": [
                     "/api/health",
                     "/api/v1/status",
@@ -32,12 +31,10 @@ class Handler(BaseHTTPRequestHandler):
             })
 
     def log_message(self, fmt, *args):
-        with open("logs/access.log", "a") as f:
-            f.write(fmt % args + "\n")
+        pass
 
 if __name__ == "__main__":
-    server = ThreadingHTTPServer(
-        ("127.0.0.1", 5088), Handler
-    )
     print("AWAM CORE ENGINE ONLINE :5088", flush=True)
-    server.serve_forever()
+    ThreadingHTTPServer(
+        ("127.0.0.1", 5088), Handler
+    ).serve_forever()

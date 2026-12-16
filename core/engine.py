@@ -1,8 +1,6 @@
-import json
-from pathlib import Path
 from datetime import datetime, timezone
-
-ROOT = Path(__file__).resolve().parent.parent
+import platform
+import os
 
 def status():
     return {
@@ -16,7 +14,9 @@ def status():
 def metrics():
     return {
         "system": "AWAM",
-        "storage": "local",
-        "runtime": "Python",
-        "platform": "Termux/Linux"
+        "engine": "CORE",
+        "runtime": platform.python_version(),
+        "platform": platform.platform(),
+        "process_id": os.getpid(),
+        "status": "online"
     }
