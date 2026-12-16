@@ -1,11 +1,13 @@
-from http.server import BaseHTTPRequestHandler, HTTPServer
-import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from datetime import datetime, timezone
+import json
+from core.engine import status, metrics
 
 class Handler(BaseHTTPRequestHandler):
-    def send_json(self, data):
+
+    def respond(self, data, code=200):
         body = json.dumps(data, indent=2).encode()
-        self.send_response(200)
+        self.send_response(code)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -13,22 +15,29 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/api/health":
-            self.send_json({
-                "system": "AWAM",
-                "status": "online",
-                "time": datetime.now(timezone.utc).isoformat()
-            })
+            self.respond(status())
+        elif self.path == "/api/v1/status":
+            self.respond(status())
+        elif self.path == "/api/v1/metrics":
+            self.respond(metrics())
         else:
-            self.send_json({
+            self.respond({
                 "system": "AWAM",
-                "message": "Universal System Online",
-                "api": "/api/health"
+                "message": "Universal System",
+                "endpoints": [
+                    "/api/health",
+                    "/api/v1/status",
+                    "/api/v1/metrics"
+                ]
             })
 
     def log_message(self, fmt, *args):
-        print(fmt % args, flush=True)
+        with open("logs/access.log", "a") as f:
+            f.write(fmt % args + "\n")
 
 if __name__ == "__main__":
-    server = HTTPServer(("127.0.0.1", 5088), Handler)
-    print("AWAM SERVER ONLINE :5088", flush=True)
+    server = ThreadingHTTPServer(
+        ("127.0.0.1", 5088), Handler
+    )
+    print("AWAM CORE ENGINE ONLINE :5088", flush=True)
     server.serve_forever()
