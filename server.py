@@ -67,5 +67,8 @@ class Handler(BaseHTTPRequestHandler):
             f.write(fmt % args + "\n")
 
 if __name__ == "__main__":
-    print("AWAM ADMIN STUDIO ONLINE :5088", flush=True)
-    ThreadingHTTPServer(("127.0.0.0", 5088), Handler).serve_forever()
+    import os
+    port = int(os.environ.get("PORT", 5088))
+    print(f"AWAM ADMIN STUDIO ONLINE :{port}")
+    ThreadingHTTPServer(("0.0.0.0", port), ...)
+
